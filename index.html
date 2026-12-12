@@ -558,6 +558,14 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .def-steps b { color: var(--ink); font-size: 0.85rem; }
 .def-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--ink-2); max-width: 85ch; }
 .def-list b { color: var(--ink); }
+.def-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.def-tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.def-tasks-1 { grid-template-columns: minmax(0, 1fr); }
+.def-task p { margin: 0; }
+.def-task p b { color: var(--ink); }
+.def-tt { margin: 0; font-family: var(--f-display); font-size: 1.1rem; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.25; }
+.def-tt .linkish { font: inherit; }
+.def-f { font-family: var(--f-mono); font-size: 0.72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
 .linkish { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; font-size: inherit; }
 
 /* ---------- Footer ---------- */
@@ -642,6 +650,8 @@ select.inp { appearance: auto; }
   .howto { grid-template-columns: 1fr 1fr; }
   .slide .cols { grid-template-columns: 1fr; }
   .def-grid-5 { grid-template-columns: 1fr 1fr; }
+  .def-grid-4 { grid-template-columns: 1fr 1fr; }
+  .def-tasks { grid-template-columns: 1fr; }
   .def-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -823,9 +833,9 @@ select.inp { appearance: auto; }
       <div class="sec-head">
         <div>
           <span class="eyebrow">Enfoque metodológico</span>
-          <h2 class="sec-title">Aprender resolviendo situaciones de juego.</h2>
+          <h2 class="sec-title">Aprender a través del juego: el modelo comprensivo.</h2>
         </div>
-        <p class="lead">El eje del proyecto es la enseñanza mediante situaciones de juego y resolución de problemas motrices: el docente plantea un reto con un objetivo, unas reglas y unas limitaciones, y el alumnado explora, decide y adapta su solución.</p>
+        <p class="lead">Seguimos el Modelo de Enseñanza Comprensiva del Deporte: se enseña a través del juego. Primero los alumnos juegan a una versión modificada del deporte, ahí identifican los problemas tácticos y después aprenden la técnica que necesitan para resolverlos.</p>
       </div>
       <div id="enfoqueBody" class="defensa"></div>
     </div>
@@ -11846,7 +11856,7 @@ window.ACTIVAMENTE_SESIONES = [
     fuente: "Portfolio · páginas 33–38 y 43–47",
     objetivo: "Mejorar el toque de dedos y de antebrazos, el saque, la recepción, la colocación y la cooperación en situaciones de juego.",
     estructura: "Información (5′) → animación (8′) → parte principal (40′) → vuelta a la calma (5′) → análisis de resultados (3′)",
-    contexto: "Pista polideportiva UNEAT de 40 × 20 m; 60 minutos; balones de voleibol, redes, conos, petos y aros.",
+    contexto: "Pista polideportiva UNEAT de 40 × 20 m; 60 minutos; balones de voleibol, redes, conos, petos y aros. En la defensa la rediseñamos con el modelo de enseñanza comprensiva: sus juegos y el porqué de cada uno están en «Enfoque metodológico».",
     propuestas: [
       { autor: "", edad: "12–14 años", contenido: "Voleibol", objetivo: "Evaluación: participación, cooperación, comunicación, toma de decisiones, adaptación y respeto de las normas.", juegos: ["carrera-pases", "pases-movimiento", "que-no-caiga", "triangulo-voleibol", "tres-toques-voley", "mini-voleibol", "circulo-tranquilo"] }
     ]
@@ -13368,37 +13378,103 @@ window.AM_Bubbles = (function () {
 })();
 /* ===========================================================
    ACTIVAMENTE · Defensa metodológica
-   Un único texto para la web (sección «Enfoque») y para el PDF.
+   Un único texto para la web (sección «Enfoque») y para el Word.
+   Enfoque: Modelo de Enseñanza Comprensiva del Deporte (MECD).
    Las citas entre comillas son literales del portfolio del grupo.
    =========================================================== */
 window.AM_DEFENSA = function (api, modo) {
   "use strict";
   var T = api.TAX, G = api.games(), esc = api.esc, S = api.SESIONES;
   var clase = G.filter(function (g) { return g.registro === "clase"; });
+  var BY = {}; G.forEach(function (g) { BY[g.id] = g; });
   var n = function (k) { return clase.filter(function (g) { return g.enfoque === k; }).length; };
-  var ejemplos = function (k, max) {
-    return clase.filter(function (g) { return g.enfoque === k; }).slice(0, max || 3).map(function (g) {
-      return modo === "web" ? '<button type="button" class="linkish" data-open="' + esc(g.id) + '">' + esc(g.nombre) + "</button>" : esc(g.nombre);
-    }).join(", ");
+  var link = function (id, txt) {
+    if (!BY[id]) return esc(txt);
+    return modo === "web" ? '<button type="button" class="linkish" data-open="' + esc(id) + '">' + esc(txt) + "</button>" : esc(txt);
   };
+  var ejemplos = function (k, max) {
+    return clase.filter(function (g) { return g.enfoque === k; }).slice(0, max || 3).map(function (g) { return link(g.id, g.nombre); }).join(", ");
+  };
+  var md = function (s) { return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); };
 
   /* Espectro: de la tarea dirigida a la autonomía del alumnado */
   var orden = ["asignacion", "comprensiva", "descubrimiento", "cooperativo", "resolucion"];
-  var xs = [100, 240, 380, 520, 640];
+  var xs = [85, 232, 379, 526, 673];
   var max = Math.max.apply(null, orden.map(n).concat([1]));
-  var svg = '<svg viewBox="0 0 720 190" width="100%" role="img" aria-label="Juegos de clase según el enfoque metodológico, de más dirigido a más autónomo" style="max-width:720px;display:block;margin:0 auto">';
-  svg += '<line x1="40" y1="78" x2="690" y2="78" style="stroke:var(--line-2);stroke-width:2"/>';
-  svg += '<path d="M684 72 L696 78 L684 84 Z" style="fill:var(--line-2)"/>';
-  svg += '<text x="40" y="18" class="vz-muted">Más dirigido por el docente</text><text x="690" y="18" text-anchor="end" class="vz-muted">Más autonomía del alumnado</text>';
+  var svg = '<svg viewBox="0 0 760 190" width="100%" role="img" aria-label="Juegos de clase según el enfoque metodológico, de más dirigido a más autónomo" style="max-width:760px;display:block;margin:0 auto">';
+  svg += '<line x1="40" y1="78" x2="730" y2="78" style="stroke:var(--line-2);stroke-width:2"/>';
+  svg += '<path d="M724 72 L736 78 L724 84 Z" style="fill:var(--line-2)"/>';
+  svg += '<text x="40" y="18" class="vz-muted">Más dirigido por el docente</text><text x="730" y="18" text-anchor="end" class="vz-muted">Más autonomía del alumnado</text>';
   orden.forEach(function (k, i) {
     var v = n(k), r = 8 + 34 * Math.sqrt(v / max);
-    var principal = k === "resolucion";
+    var principal = k === "comprensiva";
     svg += '<circle cx="' + xs[i] + '" cy="78" r="' + r.toFixed(1) + '" style="fill:' + (principal ? "var(--c-grupo)" : "var(--bar)") + ';fill-opacity:' + (principal ? 0.9 : 0.55) + ';stroke:var(--surface);stroke-width:2"/>';
     svg += '<text x="' + xs[i] + '" y="83" text-anchor="middle" style="font-family:var(--f-mono);font-size:13px;font-weight:600;fill:' + (principal ? "#fff" : "var(--ink)") + '">' + v + "</text>";
     svg += '<text x="' + xs[i] + '" y="146" text-anchor="middle" class="vz-label strong">' + esc(T.enfoque[k].nombre) + "</text>";
-    svg += '<text x="' + xs[i] + '" y="164" text-anchor="middle" class="vz-muted">' + (principal ? "eje principal" : k === "asignacion" ? "tareas puntuales" : "complementario") + "</text>";
+    svg += '<text x="' + xs[i] + '" y="164" text-anchor="middle" class="vz-muted">' + (principal ? "eje principal" : k === "asignacion" ? "técnica puntual" : "complementario") + "</text>";
   });
   svg += "</svg>";
+
+  /* ---------- Contenido ---------- */
+  var secuencia = [
+    ["1 · Jugar", "Desde el primer minuto, el alumnado juega a una versión modificada del deporte, adaptada a su edad. No hay explicación técnica previa."],
+    ["2 · Descubrir el problema", "Jugando aparecen los problemas tácticos: ¿dónde envío el balón?, ¿dónde me coloco? El docente pregunta y el alumnado busca la solución."],
+    ["3 · Aprender la técnica", "La técnica llega cuando el alumno ve que la necesita para resolver ese problema, y enseguida se vuelve a aplicar en el juego."]
+  ];
+
+  var objetivos = [
+    ["Toma de decisiones", "Elegir a dónde enviar el balón y qué golpeo usar (dedos o antebrazos) según la situación de juego."],
+    ["Ocupación del espacio", "Enviar el balón a los espacios libres del campo contrario y repartirse el propio campo con los compañeros."],
+    ["Posición base", "Volver a la posición base después de cada golpeo para defender el propio espacio y llegar al siguiente balón."],
+    ["Cooperación", "Comunicarse y colaborar con los compañeros para construir el ataque con tres toques."]
+  ];
+
+  var principios = [
+    ["Representación", "El juego modificado conserva la estructura del deporte real, adaptada a la edad.", "Juego 1 (2 contra 2 con un bote) y juego 4 (3 contra 3): red, dos campos y tres toques, como en el voleibol."],
+    ["Exageración", "Se cambia una regla para que un problema táctico o técnico no se pueda ignorar.", "Juego 2 (1 contra 1 con zona base): el campo estrecho y la vuelta obligatoria al aro exageran el espacio libre y la posición base. Juego 3: exagera la recepción y la colocación."],
+    ["Complejidad táctica", "Los problemas se plantean de lo más sencillo a lo más complejo.", "De 1 contra 1 y 2 contra 2 a 3 contra 3 (y equipos de 4 a 6 en el juego 5); de jugar con bote a jugar sin bote."],
+    ["Transferencia", "Lo aprendido sirve en otros deportes con la misma lógica interna.", "Enviar al espacio libre y volver a la posición base sirve en todos los juegos de cancha dividida: bádminton, tenis, pádel o Pinfuvote."],
+    ["Evaluación auténtica", "Se evalúa observando cómo juega el alumno, no con ejercicios aislados.", "Hoja de observación durante el juego 4: decisiones, posición base, golpeo y cooperación."]
+  ];
+
+  var juegos = [
+    { n: "Juego 1", t: "2 contra 2 con un bote", f: "Animación · 10′ · Juego modificado 1 · Representación",
+      como: "Dos contra dos en minicampos de 9 × 4,5 m con red a 2 m. Hasta tres toques por equipo y un bote antes de cada toque.",
+      por: "Es una versión reducida del voleibol que conserva su estructura: red, dos campos y tres toques. Se juega sin explicar la técnica, así que los problemas tácticos aparecen solos y las preguntas del final los hacen conscientes. Sirve también de calentamiento.",
+      que: "Toma de decisiones (a dónde envío), ocupación del espacio y repartirse el campo con el compañero." },
+    { n: "Juego 2", t: "1 contra 1 con zona base", f: "Parte principal · 12′ · Exageración de la conciencia táctica",
+      como: "Uno contra uno en un campo largo y estrecho de 9 × 2,25 m, con zonas de punto doble al fondo y junto a la red, y un aro (zona base) en el centro de cada campo.",
+      por: "Exagera el problema táctico. El campo estrecho obliga a jugar largo o corto para mover al rival, y tener que pisar el aro después de cada envío hace evidente la importancia de volver a la posición base. El bote se mantiene para que el problema sea táctico y no técnico.",
+      que: "Posición base y ocupación del espacio: enviar al hueco que deja el rival." },
+    { n: "Juego 3", t: "Recibe, coloca y envía a la diana", f: "Parte principal · 12′ · Exageración de los elementos técnicos",
+      como: "Grupos de cuatro: un lanzador y tres jugadores que reciben de antebrazos, colocan de dedos y envían a una diana. Primero con bote, después con bote solo en la recepción y al final sin bote.",
+      por: "La técnica llega ahora, cuando los alumnos ya han visto en los juegos anteriores que necesitan controlar el balón para construir el ataque. Las claves técnicas tienen sentido porque responden a un problema que han vivido.",
+      que: "El golpeo adecuado (antebrazos para recibir y dedos para colocar y enviar) y la cooperación en los tres toques." },
+    { n: "Juego 4", t: "3 contra 3 construyendo el ataque", f: "Parte principal · 16′ · Juego modificado 2 · Representación y evaluación",
+      como: "Tres contra tres sin bote, tipo rey de la pista. El punto vale doble si se consigue con tres toques de tres jugadores distintos y el equipo rota al recuperar el saque.",
+      por: "Es la progresión del juego 1 y la situación más parecida al voleibol real de la sesión: más jugadores, sin bote y con rotación. Sirve para comprobar si lo aprendido en los juegos 2 y 3 se aplica en el juego, y en él se hace la evaluación.",
+      que: "Las cuatro cosas a la vez: tomar decisiones, ocupar el espacio, volver a la posición base y cooperar." }
+  ];
+  var quinto = { n: "Juego 5 · de reserva", id: "casillas-moviles", t: "Voleibol de casillas móviles", f: "Si se pide un quinto juego · siguiente paso de la progresión",
+    como: "Equipos de cuatro a seis. Cada campo se divide con conos en casillas, una por jugador. Solo se golpea de dedos o de antebrazos, con un máximo de tres toques. Después de golpear, cada jugador pasa a la casilla de un compañero.",
+    por: "Es un juego modificado por exageración del espacio en un partido de equipo completo: las casillas hacen visibles los huecos y obligan a cubrir la casilla vacía de un compañero. Cierra la progresión después del 3 contra 3: las casillas recuerdan las seis zonas del campo y el cambio de casilla prepara la rotación del voleibol. Es de nuestra sesión de voleibol de 14-16 años; para 12-14 años usamos su variante para facilitar, con casillas más pequeñas y un bote dentro de la propia casilla.",
+    que: "Ocupación del espacio, posición base y cooperación: comunicarse para no dejar huecos." };
+
+  var pasos = [
+    ["Información · 2′", "Se plantea el reto: «¿Dónde envío el balón para ganar el punto?». Solo normas, sin técnica."],
+    ["Juego 1 · 2 contra 2", "Juego sencillo, con bote: aparecen los problemas tácticos."],
+    ["Juego 2 · 1 contra 1", "Se aísla un problema táctico: espacio libre y posición base."],
+    ["Juego 3 · técnica", "Recibir, colocar y enviar, porque ahora hace falta."],
+    ["Juego 4 · 3 contra 3", "Sin bote y con rotación: lo más parecido al voleibol real."],
+    ["Reflexión final · 5′", "Preguntas clave sobre lo que han vivido y transferencia a otros deportes."]
+  ];
+
+  var evaluacion = [
+    ["Toma de decisiones", "Envía el balón a los espacios libres y no hacia donde está el rival."],
+    ["Posición base", "Vuelve a la posición base después de cada golpeo."],
+    ["Golpeo adecuado", "Usa los antebrazos para recibir los balones bajos y los dedos para colocar y enviar."],
+    ["Cooperación", "Se comunica y participa en la construcción del ataque con tres toques."]
+  ];
 
   var citas = [
     ["Práctica 1 · Cambio de planes", "Objetivos: Atención, percepción, velocidad de reacción, adaptación y toma de decisiones."],
@@ -13417,22 +13493,62 @@ window.AM_DEFENSA = function (api, modo) {
     ["Práctica 6", "Sesiones modelo completas", "Voleibol, korfball y pickleball con las cinco fases: información, animación, parte principal, vuelta a la calma y análisis."]
   ];
 
-  var h = "";
-  h += '<div class="def-grid">';
-  h += '<div class="def-card"><span class="def-k">El docente</span><p>Diseña la situación: fija el objetivo, las reglas y las limitaciones. Observa, pregunta y modifica la dificultad cuando hace falta, pero no da siempre la solución.</p></div>';
-  h += '<div class="def-card"><span class="def-k">El alumnado</span><p>Interpreta lo que pasa, toma decisiones, prueba alternativas y se adapta a compañeros y adversarios para alcanzar el objetivo.</p></div>';
-  h += '<div class="def-card"><span class="def-k">La reflexión</span><p>Al final se analiza qué soluciones funcionaron, qué dificultades aparecieron y cómo mejorar. El error forma parte del aprendizaje.</p></div>';
-  h += "</div>";
+  var tarjeta = function (j) {
+    var titulo = j.id ? link(j.id, j.t) : esc(j.t);
+    return '<div class="def-card def-task"><h4 class="def-tt">' + esc(j.n) + " · «" + titulo + "»</h4>" +
+      '<p class="def-f">' + esc(j.f) + "</p>" +
+      "<p><b>Cómo se juega.</b> " + esc(j.como) + "</p>" +
+      "<p><b>Por qué es del modelo comprensivo.</b> " + esc(j.por) + "</p>" +
+      "<p><b>Qué trabajamos.</b> " + esc(j.que) + "</p></div>";
+  };
 
+  var h = "";
+
+  /* 1. Qué es el modelo */
+  h += '<div class="def-grid">' + secuencia.map(function (c) { return '<div class="def-card"><span class="def-k">' + esc(c[0]) + "</span><p>" + esc(c[1]) + "</p></div>"; }).join("") + "</div>";
+  h += '<p class="def-p">Frente al modelo tradicional, que enseña primero la técnica aislada y deja el juego para el final, el modelo comprensivo parte del juego y de la comprensión táctica (Bunker y Thorpe, 1982). <b>El docente actúa como guía:</b> diseña y modifica el juego y hace preguntas en lugar de dar la solución. <b>El alumnado</b> toma decisiones, prueba soluciones y reflexiona sobre ellas. Como concluye el artículo de referencia sobre el Pinfuvote, el problema no es el deporte, sino la metodología con la que se enseña.</p>';
+
+  /* 2. Objetivos */
+  h += '<h3 class="def-h">Objetivos: qué queremos que aprendan</h3>';
+  h += '<p class="def-p">Los objetivos de la sesión de voleibol no se centran en el gesto técnico, sino en cómo se juega:</p>';
+  h += '<div class="def-grid def-grid-4">' + objetivos.map(function (c) { return '<div class="def-card"><span class="def-k">' + esc(c[0]) + "</span><p>" + esc(c[1]) + "</p></div>"; }).join("") + "</div>";
+
+  /* 3. Principios */
+  h += '<h3 class="def-h">Los cinco principios del modelo en nuestra sesión</h3>';
+  h += '<p class="def-p">Son los principios pedagógicos de la enseñanza comprensiva (Hopper, 2003, citado en el artículo de referencia). Cada uno se ve en una tarea concreta de la sesión de voleibol para 12-14 años:</p>';
+  h += '<div class="vars"><table><thead><tr><th>Principio</th><th>Qué significa</th><th>Dónde lo aplicamos</th></tr></thead><tbody>' +
+    principios.map(function (r) { return "<tr><td><b>" + esc(r[0]) + "</b></td><td>" + esc(r[1]) + "</td><td>" + esc(r[2]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+
+  /* 4. Los juegos de la sesión */
+  h += '<h3 class="def-h">Los juegos de la sesión de voleibol y por qué son del modelo comprensivo</h3>';
+  h += '<p class="def-p">Mantenemos las actividades de la sesión y su organización. De cada juego explicamos, además de cómo se juega, por qué pertenece al modelo comprensivo y qué queremos trabajar con él.</p>';
+  h += '<div class="def-tasks">' + juegos.map(tarjeta).join("") + "</div>";
+  h += '<p class="def-p">Si hace falta un quinto juego, proponemos uno de nuestra propia biblioteca, que continúa la progresión hacia el voleibol real:</p>';
+  h += '<div class="def-tasks def-tasks-1">' + tarjeta(quinto) + "</div>";
+
+  /* 5. Progresión */
+  h += '<h3 class="def-h">La progresión de la sesión</h3>';
+  h += '<p class="def-p">La sesión empieza con juegos sencillos (pocos jugadores, campo pequeño y un bote permitido) y termina con la situación más parecida al voleibol real (3 contra 3 sin bote y con rotación). Entre medias, un juego aísla el problema táctico y otro la técnica que hace falta para resolverlo.</p>';
+  h += '<ol class="def-steps">' + pasos.map(function (p) { return "<li><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></li>"; }).join("") + "</ol>";
+
+  /* 6. Evaluación */
+  h += '<h3 class="def-h">Cómo evaluamos: observando cómo juegan</h3>';
+  h += '<p class="def-p">No evaluamos quién gana o quién pierde, sino <b>cómo juega cada alumno</b>. Durante el juego 4, el docente observa a cada alumno con una hoja basada en el GPAI (Oslin, Mitchell y Griffin, 1998) y anota cada criterio como «casi siempre», «a veces» o «casi nunca»:</p>';
+  h += '<div class="vars"><table><thead><tr><th>Criterio</th><th>Qué observamos</th></tr></thead><tbody>' +
+    evaluacion.map(function (r) { return "<tr><td><b>" + esc(r[0]) + "</b></td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  h += '<p class="def-p">La reflexión final completa la evaluación: los alumnos explican qué han hecho y por qué, y el docente comprueba si han entendido el problema táctico.</p>';
+
+  /* 7. Portfolio */
   h += '<h3 class="def-h">Lo dicen nuestras propias sesiones</h3>';
-  h += '<p class="def-p">No hemos elegido el enfoque para justificar la web: sale de los objetivos que ya escribimos en el portfolio.</p>';
+  h += '<p class="def-p">La toma de decisiones, la ocupación del espacio y la cooperación ya aparecen en los objetivos que escribimos en el portfolio.</p>';
   h += '<div class="def-quotes">' + citas.map(function (c) { return '<figure class="def-quote"><blockquote>«' + esc(c[1]) + '»</blockquote><figcaption>' + esc(c[0]) + "</figcaption></figure>"; }).join("") + "</div>";
 
-  h += '<h3 class="def-h">Una metodología principal y tres complementarias</h3>';
-  h += '<p class="def-p">Cada ficha indica su enfoque predominante. Los ' + clase.length + " juegos de clase se reparten así:</p>";
+  /* 8. La biblioteca */
+  h += '<h3 class="def-h">El modelo comprensivo en la biblioteca</h3>';
+  h += '<p class="def-p">Cada ficha indica su enfoque predominante. De los ' + clase.length + " juegos de clase, " + n("comprensiva") + " ya son juegos modificados del modelo comprensivo; los demás enfoques lo complementan:</p>";
   h += '<div class="def-chart">' + svg + "</div>";
   h += '<div class="vars"><table><thead><tr><th>Enfoque</th><th>Función en el proyecto</th><th>Juegos</th><th>Ejemplos de nuestras sesiones</th></tr></thead><tbody>';
-  [["resolucion", "Eje principal: el alumnado resuelve el reto a su manera."], ["descubrimiento", "Orientar con preguntas hacia la solución."], ["cooperativo", "Comunicación, colaboración y objetivos colectivos."], ["comprensiva", "Entender la táctica de un deporte jugando a una versión modificada."], ["asignacion", "Afianzar un gesto técnico concreto cuando hace falta."]].forEach(function (r) {
+  [["comprensiva", "Eje principal: entender la táctica jugando a versiones modificadas del deporte."], ["resolucion", "Base del modelo: el alumnado resuelve a su manera el problema que plantea el juego."], ["descubrimiento", "Las preguntas con las que el docente guía hacia la solución."], ["cooperativo", "La comunicación y la colaboración que exigen los juegos de equipo."], ["asignacion", "La técnica, solo cuando el juego muestra que hace falta (como en el juego 3)."]].forEach(function (r) {
     h += "<tr><td>" + esc(T.enfoque[r[0]].nombre) + "</td><td>" + esc(r[1]) + '</td><td class="mono">' + n(r[0]) + "</td><td>" + ejemplos(r[0]) + "</td></tr>";
   });
   h += "</tbody></table></div>";
@@ -13441,17 +13557,19 @@ window.AM_DEFENSA = function (api, modo) {
   h += '<p class="def-p">Las seis prácticas siguen una progresión: de la animación y las habilidades básicas al deporte. Es la iniciación multilateral que defiende el Tema 2: primero formación motora y multilateral, y especialización solo a partir de los 14–15 años.</p>';
   h += '<ol class="def-steps">' + progresion.map(function (p) { return "<li><b>" + esc(p[0]) + " · " + esc(p[1]) + "</b><span>" + esc(p[2]) + "</span></li>"; }).join("") + "</ol>";
 
-  h += '<h3 class="def-h">Respaldo del Tema 2</h3>';
-  h += '<ul class="def-list">';
-  h += "<li><b>Lógica interna y modificación de juegos (Parlebas).</b> Cada variante dice qué elemento cambia (espacio, tiempo, material, normas, participantes, puntuación) y qué buscamos: así se crean nuevos problemas a partir del mismo juego.</li>";
-  h += "<li><b>Modelos horizontales y enseñanza comprensiva (Bunker y Thorpe; Méndez, 2003).</b> En balonmano, korfball, voleibol o ultimate se juega a versiones modificadas que exageran un problema táctico, y la técnica se aprende dentro del juego.</li>";
-  h += "<li><b>Hibridación de modelos.</b> Combinar la iniciación deportiva con el aprendizaje cooperativo mejora a la vez lo motriz y lo social, que es lo que buscan nuestras sesiones.</li>";
-  h += "<li><b>Estructura de sesión de Santos Berrocal.</b> La usamos para ordenar las sesiones (información, animación, parte principal, vuelta a la calma y análisis de resultados). Organiza el tiempo; el enfoque pedagógico es la resolución de problemas.</li>";
-  h += "</ul>";
+  h += '<h3 class="def-h">Respaldo del Tema 2 y del artículo</h3>';
+  h += '<ul class="def-list">' + [
+    "**Enseñanza comprensiva del deporte (Bunker y Thorpe, 1982).** Nace del TGfU: se parte del juego y de la conciencia táctica, con el docente como guía y preguntas, y la técnica se aprende dentro del contexto del juego. Se apoya en el aprendizaje cognitivo, constructivista y situado.",
+    "**Juegos modificados y clasificación (Méndez, 2003).** Los juegos se modifican por representación y por exageración. El voleibol es un juego de cancha dividida, como el bádminton, el tenis o el Pinfuvote, y por eso lo aprendido se transfiere entre ellos.",
+    "**Principios pedagógicos (Hopper, 2003; Mitchell, Oslin y Griffin, 2013).** Representación, exageración, complejidad táctica, transferencia y evaluación auténtica, aplicados en la sesión de voleibol.",
+    "**Artículo de referencia: el Pinfuvote con el modelo táctico.** Muestra cómo enseñar un deporte con juegos modificados, preguntas y evaluación auténtica, y concluye que lo importante es la metodología.",
+    "**Lógica interna (Parlebas).** Cada variante de la biblioteca dice qué elemento cambia (espacio, tiempo, material, normas, participantes o puntuación) y qué buscamos: es la herramienta para crear juegos modificados.",
+    "**Estructura de sesión de Santos Berrocal.** Ordena el tiempo (información, animación, parte principal, vuelta a la calma y análisis de resultados); dentro de esas fases seguimos la secuencia del modelo comprensivo."
+  ].map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul>";
 
   h += '<h3 class="def-h">Cómo se refleja en la base de datos</h3>';
   h += '<div class="def-grid def-grid-5">';
-  [["Situación de juego", "El reto que se plantea, como pregunta."], ["Papel del docente", "Cuánto dirige y cuándo interviene."], ["Papel del alumnado", "Qué decisiones puede tomar."], ["Variantes", "Cómo modificar la lógica interna para crear un nuevo problema."], ["Reflexión", "Preguntas para el análisis de resultados."]].forEach(function (c) {
+  [["Situación de juego", "El problema que plantea el juego, como pregunta."], ["Papel del docente", "Cómo guía: qué modifica y qué pregunta."], ["Papel del alumnado", "Qué decisiones puede tomar."], ["Variantes", "Cómo modificar la lógica interna para crear un nuevo problema."], ["Reflexión", "Preguntas para entender lo que ha pasado en el juego."]].forEach(function (c) {
     h += '<div class="def-card"><span class="def-k">' + esc(c[0]) + "</span><p>" + esc(c[1]) + "</p></div>";
   });
   h += "</div>";
@@ -13814,7 +13932,7 @@ window.AM_DEFENSA = function (api, modo) {
     const nVar = GAMES.reduce((a, g) => a + g.variantes.length, 0);
     const goals = [
       { n: "Objetivo 1", h: "Encontrar", p: "Facilitar a profesores y monitores la búsqueda de juegos. El buscador entiende frases como «confianza para 8 años en el gimnasio» y hay filtros para las diez variables de cada ficha.", link: "#biblioteca", cta: "Ir a la biblioteca", foot: `${GAMES.length} juegos` },
-      { n: "Objetivo 2", h: "Comprender", p: "Mostrar cómo se trabaja cada habilidad mediante el juego. Cada ficha tiene objetivos, un perfil de aprendizaje motriz, cognitivo, social y afectivo, y una pizarra animada.", link: "#biblioteca", cta: "Abrir una ficha", foot: `${GAMES.length} pizarras animadas` },
+      { n: "Objetivo 2", h: "Comprender", p: "Mostrar cómo se aprende a través del juego, con el modelo comprensivo. Cada ficha tiene una situación de juego, objetivos, un perfil de aprendizaje motriz, cognitivo, social y afectivo, y una pizarra animada.", link: "#biblioteca", cta: "Abrir una ficha", foot: `${GAMES.length} pizarras animadas` },
       { n: "Objetivo 3", h: "Adaptar", p: "Ofrecer recursos adaptables a edades, niveles y objetivos: tres variantes por juego (para facilitar, para complicar e inclusiva) y un generador de sesiones.", link: "#sesion", cta: "Crear una sesión", foot: `${nVar} variantes` }
     ];
     const arts = [
@@ -14752,7 +14870,7 @@ window.AM_DEFENSA = function (api, modo) {
       { k: "El punto de partida", h: "Una sesión se cuenta una vez. Un juego se puede usar mil.", p: "Durante el curso cada grupo dirigió una sesión. Si las presentamos una a una, se quedan en el recuerdo de quien estuvo en clase. Un docente no busca «la sesión 4»: busca un juego que encaje con su grupo, su espacio y su objetivo." },
       { k: "La propuesta", h: "Desmontamos las sesiones y ordenamos los juegos por lo que enseñan.", x: `<div class="cols">${U_ORDER.map((u) => `<div class="u-${u}"><strong><i class="dot"></i> ${esc(TAX.universos[u].nombre)}</strong><span>${esc(TAX.universos[u].lema)}. ${esc(TAX.universos[u].desc)}</span></div>`).join("")}</div>` },
       { k: "Del aula a la biblioteca", h: "Las sesiones no desaparecen: se reordenan.", p: `${GAMES.filter((g) => g.registro === "clase").length} juegos de ${SESIONES.length} sesiones del Tema 2 y ${nB} del bonus track. Cada juego guarda su sesión de origen, pero se ordena por lo que trabaja.`, act: "flow" },
-      { k: "Enfoque metodológico", h: "Aprender resolviendo situaciones de juego.", p: "El docente plantea un reto con un objetivo, unas reglas y unas limitaciones; el alumnado explora, decide y adapta su solución. Sale de los objetivos de nuestras propias sesiones.", x: `<div class="cols">${["resolucion", "cooperativo", "comprensiva"].map((k) => `<div><strong>${esc(TAX.enfoque[k].nombre)}</strong><span>${GAMES.filter((g) => g.enfoque === k).length} juegos · ${esc(TAX.enfoque[k].desc)}</span></div>`).join("")}</div>`, live: "#enfoque" },
+      { k: "Enfoque metodológico", h: "Aprender a través del juego: el modelo comprensivo.", p: "Primero se juega a una versión modificada del deporte, después se descubre el problema táctico y al final se aprende la técnica que hace falta. Representación, exageración, complejidad táctica, transferencia y evaluación auténtica.", x: `<div class="cols">${["comprensiva", "resolucion", "cooperativo"].map((k) => `<div><strong>${esc(TAX.enfoque[k].nombre)}</strong><span>${GAMES.filter((g) => g.enfoque === k).length} juegos · ${esc(TAX.enfoque[k].desc)}</span></div>`).join("")}</div>`, live: "#enfoque" },
       { k: "Por qué estos juegos", h: "Seis prácticas en progresión: de la animación al deporte.", p: "Animación y habilidades básicas, juegos predeportivos, deportes convencionales, deportes alternativos y sesiones modelo completas. Es la progresión de la iniciación deportiva multilateral que propone el Tema 2.", live: "#sesiones" },
       { k: "Tres objetivos", h: "Encontrar, comprender y adaptar.", x: `<div class="cols"><div><strong>Encontrar</strong><span>Buscar juegos en segundos, escribiendo lo que necesitas.</span></div><div><strong>Comprender</strong><span>Ver qué habilidades trabaja cada juego y cómo.</span></div><div><strong>Adaptar</strong><span>Variantes por edad, nivel e inclusión, y sesiones a medida.</span></div></div>`, live: "#objetivos" },
       { k: "El modelo de datos", h: "Tres niveles de clasificación y una ficha común.", x: `<div class="stat-row"><div><b>3</b><span>universos</span></div><div><b>${new Set(GAMES.map((g) => g.tematica)).size}</b><span>temáticas</span></div><div><b>${VAR_COUNT}</b><span>variables por ficha</span></div><div><b>${nV}</b><span>variantes</span></div></div>` },
